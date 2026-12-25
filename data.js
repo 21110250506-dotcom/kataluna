@@ -8,6 +8,7 @@
 const TOKO = {
   nama: "Kataluna",
   whatsapp: "6287727262709",                 // contoh: "6281234567890" (tanpa + atau spasi)
+  tiktok: "katalunaclothing",   // nama akun TikTok tanpa @
   email: "",
   alamat: "",
   jam: "",
@@ -310,4 +311,21 @@ const PRODUK = [
       {"n": "Hitam", "h": "#353439", "f": ["kyren-jeans-01"]},
       {"n": "Putih", "h": "#e1dfdf", "f": ["kyren-jeans-02"]}
     ] }
+];
+
+/* Video TikTok: id = angka di akhir link video, produk dan warna = barang yang tampil di video.
+   Sampulnya ada di foto/tiktok/<id>.webp */
+const VIDEO = [
+  { id: "7643449212511751432", judul: "Siap-siap dalam 10 detik", info: "70 ribu+ tayangan", produk: "gaia-stripe", warna: "Navy" },
+  { id: "7682435491332885768", judul: "Kemeja putih ke pantai", info: "", produk: "", warna: "" },
+  { id: "7642717442891861255", judul: "Siap untuk meeting", info: "47 ribu+ tayangan", produk: "gaia-polos", warna: "Cokelat" },
+  { id: "7697163011475262738", judul: "Dress pink kembali", info: "", produk: "sierra-polos", warna: "Pink" },
+  { id: "7674290749072035079", judul: "Batwing dan kacamata hitam", info: "", produk: "batwing", warna: "Mint" },
+  { id: "7672039965647179026", judul: "Seri Alaya Jeans", info: "", produk: "alaya-jeans", warna: "Biru" },
+  { id: "7649011223765241096", judul: "Dress putih untuk santai", info: "15 ribu+ tayangan", produk: "sierra-polos", warna: "Putih" },
+  { id: "7704543883400580358", judul: "Gingham pink", info: "", produk: "kyren-gingham", warna: "Pink" },
+  { id: "7670934589023554834", judul: "Kebagian si maroon", info: "", produk: "kyren-polos", warna: "Burgundy" },
+  { id: "7641960412761640210", judul: "Putih yang wajib punya", info: "12 ribu+ tayangan", produk: "gaia-polos", warna: "Putih" },
+  { id: "7667572117042449671", judul: "Kulot putih biru", info: "", produk: "kaluna", warna: "Hijau Laut" },
+  { id: "7719528264922057992", judul: "Tartan kembali", info: "", produk: "gaia-tartan", warna: "Hitam" }
 ];

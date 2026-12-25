@@ -12,6 +12,7 @@ const I = {
   panah: '<path d="m6 9 6 6 6-6"/>', kanan: '<path d="m9 6 6 6-6 6"/>', kiri: '<path d="m15 6-6 6 6 6"/>', cari: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
   troli: '<path d="M3 4h2l2 11h11l2-8H6"/><circle cx="9" cy="19" r="1.500"/><circle cx="16.500" cy="19" r="1.500"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>', saring: '<path d="M6 4v5m0 4v7M12 4v9m0 4v3M18 4v3m0 4v9M4 11h4M10 15h4M16 9h4"/>', acak: '<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+  putar: '<path d="M8 5.500v13l11-6.500z" fill="currentColor"/>', tiktok: '<path d="M14 3v11.500a3.700 3.700 0 1 1-3.700-3.700M14 3c.3 3 2.300 5 5.500 5.200"/>',
   kotak: '<path d="m12 3 8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>', pin: '<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.500"/>',
   wa: '<path d="M4 20l1.200-4A8.500 8.500 0 1 1 8.300 19z"/><path d="M9 8.500c-.6 2.800 3.200 6.700 6.200 6.400.9-.1 1.200-1 .9-1.500l-1.500-.9-1 .8c-1-.4-2-1.400-2.400-2.500l.8-.9-.8-1.700c-.4-.6-1.900-.5-2.200.3z" fill="currentColor" stroke="none"/>'
 };
@@ -81,9 +82,9 @@ const INFO = {
   cara: () => dialog("Cara Pesan", `<ol style="padding-left:20px;margin:0"><li>Pilih model dan warnanya.</li><li>Masukkan ke keranjang.</li><li>Kirim daftar pesanan lewat WhatsApp.</li><li>Toko mengonfirmasi stok, ongkos kirim, dan pembayaran.</li></ol>`),
   toko: () => dialog("Lokasi Toko", `<p>${TOKO.alamat}</p><p>${TOKO.jam}</p>`),
   tentang: () => dialog("Tentang Kami", `<p>${TOKO.tentang}</p>`),
-  privasi: () => dialog("Kebijakan Privasi", `<p>Website ini tidak meminta data pribadi. Isi keranjang hanya disimpan di browser Anda. Halaman ini memuat huruf dari Google Fonts dan dilayani oleh GitHub Pages, yang bisa mencatat alamat IP pengunjung.</p>`),
+  privasi: () => dialog("Kebijakan Privasi", `<p>Website ini tidak meminta data pribadi. Isi keranjang hanya disimpan di browser Anda. Halaman ini memuat huruf dari Google Fonts dan dilayani oleh GitHub Pages, yang bisa mencatat alamat IP pengunjung. Video baru dimuat dari TikTok saat Anda memutarnya, dan TikTok bisa memakai cookie sesuai kebijakannya sendiri.</p>`),
   cari: () => { dialog("Cari Produk", `<div class="cari"><input id="q" type="search" placeholder="Coba: dress pink, gingham" aria-label="Cari produk"></div><div class="hasil" id="hasil" style="margin-top:12px"></div>`); hasil(""); $("#q").focus(); },
-  menu: () => dialog("Menu", `<nav class="menu-hp"><a href="#/" data-tutup>Semua Koleksi</a>${Object.entries(KATEGORI).map(([k, v]) => `<a href="#/kategori/${k}" data-tutup>${v}</a>`).join("")}<a href="#/warna" data-tutup>Dinding Warna</a><a href="#/padu" data-tutup>Padu Padan</a><button data-info="cara">Cara Pesan</button><button data-info="toko">Lokasi Toko</button></nav>`),
+  menu: () => dialog("Menu", `<nav class="menu-hp"><a href="#/" data-tutup>Semua Koleksi</a>${Object.entries(KATEGORI).map(([k, v]) => `<a href="#/kategori/${k}" data-tutup>${v}</a>`).join("")}<a href="#/warna" data-tutup>Dinding Warna</a><a href="#/padu" data-tutup>Padu Padan</a><a href="${akunTT}" target="_blank" rel="noopener">TikTok @${TOKO.tiktok}</a><button data-info="cara">Cara Pesan</button><button data-info="toko">Lokasi Toko</button></nav>`),
   saring: () => dialog("Saring & Urutkan", `<form>${SARING.map(k => `<fieldset><legend>${JUDUL[k]}</legend><div class="dua-kol">${pilihan(k)}</div></fieldset>`).join("")}<fieldset><legend>Urutkan</legend>${urutan()}</fieldset></form><button class="btn" style="width:100%" data-tutup>Lihat hasil</button>`)
 };
 function hasil(q) {
@@ -160,7 +161,7 @@ const ubin = () => `<nav class="ubin wrap" aria-label="Kategori">${Object.entrie
 const spektrum = aktif => `<div class="spektrum">${Object.entries(RUMPUN).map(([n, h]) => `<a href="#/warna/${encodeURIComponent(n)}" style="${gaya(h)}" ${aktif === n ? 'aria-current="true"' : ""}><span>${n}</span></a>`).join("")}</div>`;
 function katalog(kat) {
   if (f.kat !== kat) f.tampil = 8;
-  f.kat = kat; let atas = heroHTML() + ubin();
+  f.kat = kat; let atas = heroHTML() + ubin() + videoHTML();
   if (kat) { const [t, id, i] = KAT[kat], w = cari(id).warna[i]; atas = `<div class="wrap"><section class="banner" style="${gaya(w.h)}"><div><h1>${KATEGORI[kat]}</h1><p>${t}</p></div><img src="${besar(w.f[0])}" alt=""></section></div>`; }
   $("#isi").innerHTML = `${atas}<div class="wrap" id="katalog"><div class="saring"><div class="desk"><span>Saring Berdasarkan:</span>${SARING.map(k => `<details class="drop" data-drop="${k}"><summary><span>${JUDUL[k]}</span>${panah}</summary><div class="isi-drop">${pilihan(k)}</div></details>`).join("")}<button class="hapus" id="reset" data-reset hidden>Hapus</button></div>
   <button class="saring-hp hp" data-info="saring">${ikon("saring")}Saring & Urutkan</button>
@@ -170,6 +171,36 @@ function katalog(kat) {
   isiGrid(); if (!kat) { modelHero(HERO[0], true); isiPadu(); }
   return kat ? KATEGORI[kat] : "Koleksi";
 }
+
+/* ---------- video TikTok ---------- */
+const akunTT = `https://www.tiktok.com/@${TOKO.tiktok}`, tautVideo = v => `${akunTT}/video/${v.id}`;
+const sampul = v => `foto/tiktok/${v.id}.webp`;
+const barangVideo = v => { const p = v.produk && cari(v.produk); return p ? [p, Math.max(0, p.warna.findIndex(w => w.n === v.warna))] : null; };
+const videoHTML = () => `<section class="video" id="video-tt"><div class="wrap video-atas"><h2>Lihat geraknya.</h2><div><p>Pilihan dari TikTok kami. Ketuk untuk memutar, lalu pesan baju yang tampil di videonya.</p><a class="tt" href="${akunTT}" target="_blank" rel="noopener">${ikon("tiktok")}Ikuti @${TOKO.tiktok}</a></div></div>
+  <div class="rel-bungkus"><div class="rel" id="rel">${VIDEO.map((v, i) => `<button class="klip" data-video="${i}" aria-label="Putar video: ${v.judul}"><img src="${sampul(v)}" alt="" loading="lazy" draggable="false"><span class="putar">${ikon("putar")}</span><span class="klip-teks"><b>${v.judul}</b>${v.info ? `<small>${v.info}</small>` : ""}</span></button>`).join("")}
+  <a class="klip klip-akhir" href="${akunTT}" target="_blank" rel="noopener">${ikon("tiktok")}<b>Lihat semua video di TikTok</b><small>@${TOKO.tiktok}</small></a></div>
+  <button class="rel-tombol kiri" data-rel="-1" aria-label="Video sebelumnya">${ikon("kiri")}</button><button class="rel-tombol" data-rel="1" aria-label="Video berikutnya">${ikon("kanan")}</button></div></section>`;
+let vi = 0;
+function bukaVideo(i) {
+  vi = (i + VIDEO.length) % VIDEO.length; const v = VIDEO[vi], b = barangVideo(v), d = $("#video");
+  const isi = b ? `<div class="pemeran"><img src="${kecil(b[0].warna[b[1]].f[0])}" alt=""><div><small>Yang dipakai</small><b>${b[0].nama}</b><span>${b[0].warna[b[1]].n}, ${b[0].warna.length} pilihan warna</span></div></div>
+    <a class="btn" href="${link(b[0], b[1])}" data-tutup>Lihat produk</a>${adaWA ? `<a class="hero-wa" href="${waProduk(b[0], b[1])}" target="_blank" rel="noopener">${ikon("wa")}Pesan lewat WhatsApp</a>` : ""}`
+    : `<a class="btn" href="#/kategori/blus" data-tutup>Lihat koleksi blus</a>`;
+  d.innerHTML = `<div class="pentas"><div class="layar" style="background-image:url(${sampul(v)})"><iframe src="https://www.tiktok.com/player/v1/${v.id}?autoplay=1&loop=1&rel=0&description=0&music_info=1" title="Video TikTok: ${v.judul}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe><span class="memuat">Memuat video</span><a class="cadangan" href="${tautVideo(v)}" target="_blank" rel="noopener"><span class="putar">${ikon("putar")}</span>Putar di TikTok</a></div>
+  <div class="samping"><button class="tutup" data-tutup aria-label="Tutup">${ikon("x")}</button><h2>${v.judul}</h2>${isi}<a class="tt-buka" href="${tautVideo(v)}" target="_blank" rel="noopener">${ikon("tiktok")}Tonton di TikTok</a>
+  <div class="pindah"><button data-geser-video="-1">${ikon("kiri")}Sebelumnya</button><button data-geser-video="1">Berikutnya${ikon("kanan")}</button></div></div></div>`;
+  if (!d.open) d.showModal();
+  clearTimeout(jamVideo); jamVideo = setTimeout(() => $(".layar:not(.siap)", d)?.classList.add("macet"), 7000);
+}
+/* sampul tetap terlihat sampai pemutar TikTok memberi kabar siap; kalau tidak, tampilkan tombol ke TikTok */
+let jamVideo;
+addEventListener("message", e => {
+  const f = $("#video iframe");
+  if (!f || e.source !== f.contentWindow || e.origin !== "https://www.tiktok.com") return;
+  if (["onPlayerReady", "onStateChange", "onCurrentTime"].includes(e.data?.type)) { clearTimeout(jamVideo); f.parentNode.classList.remove("macet"); f.parentNode.classList.add("siap"); }
+});
+/* videonya dihentikan saat jendela ditutup */
+$("#video").addEventListener("close", () => { clearTimeout(jamVideo); $("#video").innerHTML = ""; });
 
 /* ---------- dinding warna ---------- */
 const rona = h => { const n = parseInt(h.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, M = Math.max(r, g, b), d = M - Math.min(r, g, b); if (d < 12) return 0; const x = M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4; return (x * 60 + 40) % 360; };
@@ -225,7 +256,7 @@ function produk(id, warna) {
   ${p.ukuran.length ? `<div><div class="judul"><div>Ukuran: <span id="nama-ukuran">${pd.ukuran || "pilih ukuran"}</span></div></div><div class="ukuran">${p.ukuran.map(u => `<button data-ukuran="${u}" aria-pressed="${u === pd.ukuran}">${u}</button>`).join("")}</div></div>` : ""}
   <div class="baris-beli"><div class="qty"><button data-n="-1" aria-label="Kurangi jumlah">−</button><output id="n">1</output><button data-n="1" aria-label="Tambah jumlah">+</button></div><button class="btn" data-beli="keranjang">+ Keranjang</button><button class="btn kuning" data-beli="langsung">Beli Sekarang</button></div>
   ${adaWA ? `<a class="hero-wa" id="wa-pd" target="_blank" rel="noopener">${ikon("wa")}Tanya lewat WhatsApp</a>` : ""}
-  ${p.kategori === "dress" ? "" : `<a class="kotak" href="#/padu"><span>Padu Padan<small>Coba atasan dengan Kaluna Pants.</small></span>${ikon("kanan")}</a>`}</div></div>
+  ${VIDEO.map((v, i) => v.produk === p.id ? `<button class="kotak kotak-video" data-video="${i}"><img src="${sampul(v)}" alt=""><span>${v.judul}<small>Tonton videonya</small></span>${ikon("putar")}</button>` : "").join("")}${p.kategori === "dress" ? "" : `<a class="kotak" href="#/padu"><span>Padu Padan<small>Coba atasan dengan Kaluna Pants.</small></span>${ikon("kanan")}</a>`}</div></div>
   <section class="serupa"><h2 id="senada-judul"></h2><div class="grid" id="senada"></div></section></div>`;
   setDetail(pd.i); return p.nama;
 }
@@ -233,11 +264,11 @@ function produk(id, warna) {
 /* ---------- header, footer, rute ---------- */
 function kerangka() {
   const logo = `<a class="logo" href="#/" aria-label="${TOKO.nama}, beranda">${TOKO.nama}.</a>`, kat = Object.entries(KATEGORI).map(([k, v]) => `<a href="#/kategori/${k}">${v}</a>`).join("");
-  $("#header").innerHTML = `<div class="kepala">${logo}<div class="kanan"><div class="atas"><button data-info="layanan">${ikon("wa")}Layanan Pelanggan</button><button data-info="cara">${ikon("kotak")}Cara Pesan</button><button data-info="toko">${ikon("pin")}Lokasi Toko</button></div>
+  $("#header").innerHTML = `<div class="kepala">${logo}<div class="kanan"><div class="atas"><button data-info="layanan">${ikon("wa")}Layanan Pelanggan</button><button data-info="cara">${ikon("kotak")}Cara Pesan</button><button data-info="toko">${ikon("pin")}Lokasi Toko</button><a href="${akunTT}" target="_blank" rel="noopener">${ikon("tiktok")}TikTok</a></div>
   <div class="bawah"><nav class="menu" aria-label="Menu utama"><details class="drop"><summary>Koleksi ${panah}</summary><div class="isi-drop"><a href="#/">Semua Koleksi</a>${PRODUK.slice(0, 12).map(p => `<a href="#/produk/${p.id}">${p.nama}</a>`).join("")}</div></details>${kat}<a href="#/warna">Dinding Warna</a></nav>
   <div class="aksi"><a class="pil" href="#/padu">Coba Padu Padan</a><div class="tombol-ikon"><button data-info="cari" aria-label="Cari produk">${ikon("cari")}</button><button data-laci aria-label="Keranjang">${ikon("troli")}<span class="jumlah" id="jml"></span></button><button class="hp" data-info="menu" aria-label="Buka menu">${ikon("menu")}</button></div></div></div></div></div>`;
   $("#footer").innerHTML = `<div class="wrap kaki"><div>${logo}<p>${TOKO.tentang}</p></div><div class="kolom"><div><section><h2>Koleksi</h2>${kat}</section></div>
-  <div><section><h2>Jelajahi</h2><a href="#/warna">Dinding Warna</a><a href="#/padu">Padu Padan</a><button data-info="cara">Cara Pesan</button></section><section><h2>Toko</h2><button data-info="tentang">Tentang Kami</button><button data-info="toko">Lokasi Toko</button><button data-info="privasi">Kebijakan Privasi</button></section></div>
+  <div><section><h2>Jelajahi</h2><a href="#/warna">Dinding Warna</a><a href="#/padu">Padu Padan</a><a href="${akunTT}" target="_blank" rel="noopener">TikTok @${TOKO.tiktok}</a><button data-info="cara">Cara Pesan</button></section><section><h2>Toko</h2><button data-info="tentang">Tentang Kami</button><button data-info="toko">Lokasi Toko</button><button data-info="privasi">Kebijakan Privasi</button></section></div>
   <div><div class="panel"><h2>Bingung padanannya?</h2><p>Pasangkan atasan dan celana sebelum membeli.</p><a class="pil putih" href="#/padu">Coba Padu Padan</a></div>${TOKO.email || adaWA ? `<div class="panel"><h2>Layanan Pelanggan</h2><p class="kecil" style="margin:0">${[TOKO.email, adaWA ? `<a href="${waLink(`Halo ${TOKO.nama}, saya mau tanya soal produknya.`)}" target="_blank" rel="noopener">${TOKO.whatsapp.replace(/^62(\d{3})(\d{4})/, "0$1-$2-")}</a>` : ""].filter(Boolean).join("<br>")}</p></div>` : ""}</div></div></div>
   <div class="wrap"><div class="hak">${TOKO.nama}. Warna di layar bisa sedikit berbeda dari aslinya.</div></div>`;
   $(".wa").innerHTML = ikon("wa"); simpan();
@@ -300,6 +331,9 @@ document.addEventListener("click", e => {
   if (b = q("[data-info]")) return INFO[b.dataset.info]();
   if (q("[data-laci]")) return bukaLaci();
   if (b = q("[data-lipat]")) { const i = +b.dataset.lipat; if (i !== hero.i) return pilihHero(i); return location.hash = link(hero.p, i); }
+  if (b = q("[data-video]")) return bukaVideo(+b.dataset.video);
+  if (b = q("[data-geser-video]")) return bukaVideo(vi + +b.dataset.geserVideo);
+  if (b = q("[data-rel]")) { const e = $("#rel"); return e.scrollBy({ left: b.dataset.rel * e.clientWidth * .7, behavior: tenang.matches ? "auto" : "smooth" }); }
   if (b = q("[data-model]")) return modelHero(b.dataset.model);
   if (q("[data-lagi]")) { const n = f.tampil; f.tampil += 8; isiGrid(); $$("#grid .foto")[n]?.focus({ preventScroll: true }); return; }
   if (q("[data-reset]")) { ["motif", "warna", "label"].forEach(k => f[k].clear()); $$(".saring input[type=checkbox]").forEach(i => i.checked = false); return isiGrid(); }
@@ -337,7 +371,8 @@ document.addEventListener("input", e => {
     tajam(im, w.f[0]); im.alt = `${p.nama} warna ${w.n}`; $("span", r).textContent = w.n; $("a", r).href = link(p, i); setPita(r, p, i); if (j === "atas") $(".padu").style.cssText = gaya(w.h);
   }
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape") $$("details.drop[open]").forEach(d => { d.open = false; $("summary", d).focus(); }); });
+document.addEventListener("keydown", e => {
+  if ($("#video").open && /^Arrow(Left|Right)$/.test(e.key)) return bukaVideo(vi + (e.key === "ArrowRight" ? 1 : -1)); if (e.key === "Escape") $$("details.drop[open]").forEach(d => { d.open = false; $("summary", d).focus(); }); });
 /* foto yang gagal dimuat dicoba lagi, maksimal tiga kali */
 document.addEventListener("error", e => { const t = e.target; if (t.tagName !== "IMG" || +t.dataset.ulang >= 3) return; t.dataset.ulang = (+t.dataset.ulang || 0) + 1; const u = t.src; setTimeout(() => { if (t.src === u) t.src = u; }, 500 * t.dataset.ulang); }, true);
 document.body.classList.toggle("tanpa-wa", !adaWA); document.body.classList.toggle("tanpa-toko", !TOKO.alamat);
