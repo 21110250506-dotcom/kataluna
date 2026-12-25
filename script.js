@@ -71,11 +71,11 @@ function dialog(judul, isi) {
 }
 let jam;
 function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("muncul"); clearTimeout(jam); jam = setTimeout(() => e.classList.remove("muncul"), 2400); }
-function kirimWA(teks) {
-  dialog("Pesan WhatsApp", `<p>Pesan ini akan terisi otomatis di chat:</p><div class="pesan">${aman(teks)}</div>${TOKO.whatsapp
-    ? `<a class="btn" style="padding:16px" target="_blank" rel="noopener" href="https://wa.me/${TOKO.whatsapp}?text=${encodeURIComponent(teks)}">Buka WhatsApp</a>`
-    : ""}`);
-}
+const waLink = teks => `https://wa.me/${TOKO.whatsapp}?text=${encodeURIComponent(teks)}`;
+const kirimWA = teks => window.open(waLink(teks), "_blank", "noopener");
+const pesanProduk = (p, i) => `Halo ${TOKO.nama}, saya mau pesan ${p.nama} warna ${p.warna[i].n}. Apakah masih ada?`;
+const alamatProduk = (p, i) => location.origin + location.pathname + link(p, i);
+const waProduk = (p, i) => waLink(`${pesanProduk(p, i)}\n${alamatProduk(p, i)}`);
 const INFO = {
   layanan: () => kirimWA(`Halo ${TOKO.nama}, saya mau tanya soal produknya.`),
   cara: () => dialog("Cara Pesan", `<ol style="padding-left:20px;margin:0"><li>Pilih model dan warnanya.</li><li>Masukkan ke keranjang.</li><li>Kirim daftar pesanan lewat WhatsApp.</li><li>Toko mengonfirmasi stok, ongkos kirim, dan pembayaran.</li></ol>`),
@@ -105,6 +105,7 @@ function pilihHero(i) {
   $$(".lipat-foto button", h).forEach((b, k) => { b.classList.toggle("on", k === i); b.setAttribute("aria-pressed", k === i); });
   const im = $$(".lipat-foto img", h)[i]; if (!im.dataset.f) tajam(im, w.f[0]);
   $("#hero-info").innerHTML = `<span>${p.nama} <b>${w.n}</b></span><span>${hg(p)}</span>`; $("#hero-cta").href = link(p, i);
+  if (adaWA) { $("#hero-pesan").textContent = pesanProduk(p, i); $("#hero-wa").href = waProduk(p, i); }
 }
 function modelHero(id, sapu) {
   clearInterval(hero.jam); hero.p = cari(id); const p = hero.p, a = Math.floor(p.warna.length / 2);
@@ -116,8 +117,8 @@ function modelHero(id, sapu) {
   let i = 0; pilihHero(0);
   hero.jam = setInterval(() => { if (!$(".hero") || i >= a) return clearInterval(hero.jam); pilihHero(++i); }, 260);
 }
-const heroHTML = () => `<section class="hero"><div class="wrap"><div class="hero-atas"><h1>Geser.<br>Temukan warnamu.</h1><div><p>Satu model, <span id="hero-n"></span> warna. Geser fotonya untuk mencoba semuanya.</p><div class="hero-tab">${HERO.map(id => `<button data-model="${id}">${cari(id).nama.replace(" Polos", "")}</button>`).join("")}</div></div></div></div>
-  <div class="lipat-foto" id="lipat" data-geser="hero"></div><div class="wrap hero-bawah"><div id="hero-info" aria-live="polite"></div><a class="hero-cta" id="hero-cta">Lihat model ini ${ikon("kanan")}</a></div></section>`;
+const heroHTML = () => `<section class="hero"><div class="wrap"><div class="hero-atas"><h1>Geser.<br>Temukan warnamu.</h1><div><p>Satu model, <span id="hero-n"></span> warna. Geser fotonya${adaWA ? ", lalu pesan langsung lewat WhatsApp" : " untuk mencoba semuanya"}.</p><div class="hero-tab">${HERO.map(id => `<button data-model="${id}">${cari(id).nama.replace(" Polos", "")}</button>`).join("")}</div></div></div></div>
+  <div class="lipat-foto" id="lipat" data-geser="hero"></div><div class="wrap hero-bawah"><div><div id="hero-info" aria-live="polite"></div><a class="hero-lihat" id="hero-cta">Lihat model ini</a></div>${adaWA ? `<div class="chat"><p id="hero-pesan"></p><a class="hero-wa" id="hero-wa" target="_blank" rel="noopener">${ikon("wa")}Kirim ke WhatsApp</a></div>` : ""}</div></section>`;
 
 /* ---------- katalog ---------- */
 const JUDUL = { motif: "Motif", warna: "Warna", label: "Label" };
@@ -207,7 +208,7 @@ let pd = {};
 function setDetail(i) {
   const { p } = pd, w = p.warna[i]; pd.i = i;
   const u = $("#utama img"); tajam(u, w.f[0]); u.alt = `${p.nama} warna ${w.n}`; $("#utama").classList.remove("dekat");
-  $(".detail").style.cssText = gaya(w.h); $("#nama-warna").textContent = w.n; setPita($("#pita-pd"), p, i);
+  $(".detail").style.cssText = gaya(w.h); $("#nama-warna").textContent = w.n; if (adaWA) $("#wa-pd").href = waProduk(p, i); setPita($("#pita-pd"), p, i);
   $$("[data-pilih]").forEach((b, k) => b.setAttribute("aria-pressed", k === i));
   const lain = [...w.f, ...(w.kain ? [w.kain] : []), ...p.detail];
   $("#kecil-pd").innerHTML = lain.length > 1 ? lain.map((x, k) => `<button data-foto="${x}" aria-pressed="${!k}" aria-label="Foto ${k + 1}"><img src="foto/${x}${x.endsWith("kain") ? "" : "-k"}.webp" alt=""></button>`).join("") : "";
@@ -223,6 +224,7 @@ function produk(id, warna) {
   <div><div class="judul"><div>Warna: <span id="nama-warna"></span></div><span>${p.warna.length} pilihan</span></div><div class="warna-besar">${p.warna.map((w, i) => `<button class="sw" data-pilih="${i}" style="--w:${w.h};${w.kain ? `background-image:url(foto/${w.kain}.webp)` : ""}" aria-label="${w.n}" title="${w.n}"></button>`).join("")}</div></div>
   ${p.ukuran.length ? `<div><div class="judul"><div>Ukuran: <span id="nama-ukuran">${pd.ukuran || "pilih ukuran"}</span></div></div><div class="ukuran">${p.ukuran.map(u => `<button data-ukuran="${u}" aria-pressed="${u === pd.ukuran}">${u}</button>`).join("")}</div></div>` : ""}
   <div class="baris-beli"><div class="qty"><button data-n="-1" aria-label="Kurangi jumlah">−</button><output id="n">1</output><button data-n="1" aria-label="Tambah jumlah">+</button></div><button class="btn" data-beli="keranjang">+ Keranjang</button><button class="btn kuning" data-beli="langsung">Beli Sekarang</button></div>
+  ${adaWA ? `<a class="hero-wa" id="wa-pd" target="_blank" rel="noopener">${ikon("wa")}Tanya lewat WhatsApp</a>` : ""}
   ${p.kategori === "dress" ? "" : `<a class="kotak" href="#/padu"><span>Padu Padan<small>Coba atasan dengan Kaluna Pants.</small></span>${ikon("kanan")}</a>`}</div></div>
   <section class="serupa"><h2 id="senada-judul"></h2><div class="grid" id="senada"></div></section></div>`;
   setDetail(pd.i); return p.nama;
@@ -236,9 +238,15 @@ function kerangka() {
   <div class="aksi"><a class="pil" href="#/padu">Coba Padu Padan</a><div class="tombol-ikon"><button data-info="cari" aria-label="Cari produk">${ikon("cari")}</button><button data-laci aria-label="Keranjang">${ikon("troli")}<span class="jumlah" id="jml"></span></button><button class="hp" data-info="menu" aria-label="Buka menu">${ikon("menu")}</button></div></div></div></div></div>`;
   $("#footer").innerHTML = `<div class="wrap kaki"><div>${logo}<p>${TOKO.tentang}</p></div><div class="kolom"><div><section><h2>Koleksi</h2>${kat}</section></div>
   <div><section><h2>Jelajahi</h2><a href="#/warna">Dinding Warna</a><a href="#/padu">Padu Padan</a><button data-info="cara">Cara Pesan</button></section><section><h2>Toko</h2><button data-info="tentang">Tentang Kami</button><button data-info="toko">Lokasi Toko</button><button data-info="privasi">Kebijakan Privasi</button></section></div>
-  <div><div class="panel"><h2>Bingung padanannya?</h2><p>Pasangkan atasan dan celana sebelum membeli.</p><a class="pil putih" href="#/padu">Coba Padu Padan</a></div>${TOKO.email || adaWA ? `<div class="panel"><h2>Layanan Pelanggan</h2><p class="kecil" style="margin:0">${[TOKO.email, adaWA ? "+" + TOKO.whatsapp : ""].filter(Boolean).join("<br>")}</p></div>` : ""}</div></div></div>
+  <div><div class="panel"><h2>Bingung padanannya?</h2><p>Pasangkan atasan dan celana sebelum membeli.</p><a class="pil putih" href="#/padu">Coba Padu Padan</a></div>${TOKO.email || adaWA ? `<div class="panel"><h2>Layanan Pelanggan</h2><p class="kecil" style="margin:0">${[TOKO.email, adaWA ? `<a href="${waLink(`Halo ${TOKO.nama}, saya mau tanya soal produknya.`)}" target="_blank" rel="noopener">${TOKO.whatsapp.replace(/^62(\d{3})(\d{4})/, "0$1-$2-")}</a>` : ""].filter(Boolean).join("<br>")}</p></div>` : ""}</div></div></div>
   <div class="wrap"><div class="hak">${TOKO.nama}. Warna di layar bisa sedikit berbeda dari aslinya.</div></div>`;
   $(".wa").innerHTML = ikon("wa"); simpan();
+}
+/* tombol WhatsApp melayang bersembunyi saat tombol WhatsApp utama terlihat */
+let mata;
+function pantauWA() {
+  mata?.disconnect(); document.body.classList.remove("wa-terlihat"); const t = $("#hero-wa, #wa-pd"); if (!t) return;
+  mata = new IntersectionObserver(e => document.body.classList.toggle("wa-terlihat", e[e.length - 1].isIntersecting)); mata.observe(t);
 }
 function rute() {
   clearInterval(hero.jam);
@@ -246,6 +254,7 @@ function rute() {
   const [a, b, c] = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
   const judul = a === "produk" ? produk(b, c) : a === "warna" ? dinding(b) : a === "padu" ? padu() : katalog(a === "kategori" && KATEGORI[b] ? b : null);
   document.title = `${judul} - ${TOKO.nama}`;
+  pantauWA();
   $$(".menu>a").forEach(l => l.getAttribute("href") === `#/${a}${a === "kategori" ? "/" + b : ""}` ? l.setAttribute("aria-current", "page") : l.removeAttribute("aria-current"));
   scrollTo(0, 0);
 }

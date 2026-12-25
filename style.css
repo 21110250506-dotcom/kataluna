@@ -68,14 +68,14 @@ details.drop[open] .panah{transform:rotate(180deg)}
 [data-geser]{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 
 /* banner lipatan foto */
-.hero{background:color-mix(in oklab,var(--w) 82%,#fff);color:var(--tx);transition:background-color .45s,color .3s;padding:44px 0 26px;overflow:hidden}
+.hero{background:color-mix(in oklab,var(--w) 82%,#fff);color:var(--tx);transition:background-color .45s,color .3s;padding:36px 0 24px;overflow:hidden}
 .hero-atas{display:flex;justify-content:space-between;align-items:end;gap:32px}
 .hero h1,.padu h1,.padu h2{font-size:clamp(42px,6.400vw,92px);line-height:.95;letter-spacing:-.05em;font-weight:700}
 .hero-atas>div{max-width:430px}.hero-atas p{font-size:17px;margin-bottom:16px}
 .hero-tab{display:flex;flex-wrap:wrap;gap:6px}
 .hero-tab button{padding:8px 15px;border-radius:24px;border:1.500px solid currentColor;font-size:15px}
 .hero-tab [aria-pressed=true]{background:var(--tx);color:color-mix(in oklab,var(--w) 82%,#fff);font-weight:600}
-.lipat-foto{display:flex;height:min(62vh,600px);min-height:420px;margin:30px 0 20px;gap:3px;cursor:ew-resize}
+.lipat-foto{display:flex;height:clamp(300px,calc(100vh - 430px),600px);margin:26px 0 18px;gap:3px;cursor:ew-resize}
 .lipat-foto button{position:relative;flex:1 1 0;min-width:0;overflow:hidden;transition:flex-grow .42s cubic-bezier(.2,.8,.2,1)}
 .lipat-foto button.on{flex-grow:7}
 .lipat-foto img{position:absolute;top:0;left:50%;height:100%;width:auto;min-width:100%;max-width:none;object-fit:cover;transform:translateX(-50%);pointer-events:none}
@@ -87,6 +87,12 @@ details.drop[open] .panah{transform:rotate(180deg)}
 .hero-cta{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#17181a;border-radius:12px;padding:14px 20px;font-weight:600;white-space:nowrap}
 .hero-cta .ikon{transition:transform .2s}.hero-cta:hover .ikon{transform:translateX(4px)}
 
+.hero-bawah{justify-content:space-between;padding-right:23px}
+.hero-lihat{display:inline-block;margin-top:4px;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+.chat{display:flex;align-items:center;gap:12px;max-width:760px}
+.chat p{position:relative;background:#d9fdd3;color:#111b21;border-radius:14px 14px 4px 14px;padding:12px 16px;font-size:15px;line-height:1.4;box-shadow:0 1px 2px #0002}
+.hero-wa{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:#25d366;color:#062b16;border-radius:12px;padding:15px 20px;font-weight:700;white-space:nowrap;transition:background .2s,transform .2s}
+.hero-wa:hover{background:#3be57b;transform:translateY(-2px)}.hero-wa .ikon{width:23px;height:23px}
 .ubin{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-block:12px 52px}
 .ubin a{position:relative;height:230px;border-radius:14px;overflow:hidden;background:var(--w)}
 .ubin img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
@@ -234,14 +240,14 @@ dialog::backdrop{background:#0007}
   .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .detail{gap:28px;grid-template-columns:minmax(0,1fr) minmax(300px,1fr)}.beli{padding-right:0;top:80px}
   .baris-beli{grid-template-columns:1fr 1fr}.baris-beli .qty{grid-column:1/-1}
-  .padu .wrap{gap:28px}.kaki{flex-direction:column}.kolom{flex-wrap:wrap;gap:32px 64px}
+  .padu .wrap{gap:28px}.chat{max-width:460px;flex-direction:column;align-items:stretch}.kaki{flex-direction:column}.kolom{flex-wrap:wrap;gap:32px 64px}
 }
 @media(hover:none){.petunjuk::after{content:"Geser: ganti warna. Ketuk: perbesar"}}
 @media(max-width:767px){
   .wrap{padding-inline:12px}
-  .hero{padding:26px 0 20px}.hero-atas{display:block}.hero-atas p{margin:14px 0 12px;font-size:16px}.hero-tab button{padding:8px 12px;font-size:14px}
-  .lipat-foto{height:400px;min-height:0;margin:20px 0 14px;gap:2px}.lipat-foto button.on{flex-grow:12}
-  #hero-info{display:block;font-size:17px}#hero-info span{display:block}.hero-cta{padding:13px 15px}.hero-bawah{padding-right:12px;justify-content:space-between}
+  .hero{padding:20px 0 16px}.hero h1{font-size:38px}.hero-atas{display:block}.hero-atas p{margin:10px 0;font-size:15px}.hero-tab button{padding:8px 12px;font-size:14px;flex:none}.hero .hero-tab{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-12px;padding-right:12px}
+  .lipat-foto{height:clamp(240px,calc(100svh - 512px),400px);margin:14px 0 12px;gap:2px}.lipat-foto button.on{flex-grow:12}
+  #hero-info{font-size:16px}.hero-lihat{font-size:14px;margin-top:0}.hero-bawah{display:block;padding-right:12px}.chat{flex-direction:column;align-items:stretch;gap:8px;margin-top:8px}.chat p{padding:9px 13px;font-size:14px}.chat p{align-self:flex-end}
   .ubin{grid-template-columns:1fr 1fr;gap:8px;margin-block:8px 30px}.ubin a{height:180px}
   .banner{height:260px;margin-block:12px}.banner img{height:260px}.banner div{padding-left:18px}.banner p{font-size:14px}
   .saring{margin:12px 0 20px;font-size:14px}
@@ -256,3 +262,4 @@ dialog::backdrop{background:#0007}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 /* bagian yang menunggu data toko di data.js */
 .tanpa-wa :is(.wa,.tambah,.baris-beli,[data-laci],[data-info=layanan],[data-info=cara],[data-padu-beli]),.tanpa-wa.tanpa-wa .wa,.tanpa-toko [data-info=toko]{display:none!important}
+.wa{transition:transform .2s,opacity .2s}.wa-terlihat .wa{opacity:0;pointer-events:none;visibility:hidden}

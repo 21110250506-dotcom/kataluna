@@ -7,7 +7,7 @@
    ============================================================ */
 const TOKO = {
   nama: "Kataluna",
-  whatsapp: "",                 // contoh: "6281234567890" (tanpa + atau spasi)
+  whatsapp: "6287727262709",                 // contoh: "6281234567890" (tanpa + atau spasi)
   email: "",
   alamat: "",
   jam: "",
