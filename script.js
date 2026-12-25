@@ -1,5 +1,8 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const rp = n => "Rp " + n.toLocaleString("id-ID");
+const adaWA = !!TOKO.whatsapp, adaHarga = PRODUK.some(p => p.harga), adaLabel = PRODUK.some(p => p.label.length);
+const hg = (p, n = 1) => p.harga ? rp(p.harga * n) : adaWA ? "Tanya harga" : "Harga menyusul";
+const jumlahkan = d => d.every(x => cari(x.id).harga) ? rp(d.reduce((a, x) => a + cari(x.id).harga * x.n, 0)) : adaWA ? "Dikonfirmasi toko" : "Harga menyusul";
 const aman = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const cari = id => PRODUK.find(p => p.id === id);
 const kecil = f => `foto/${f}-k.webp`, besar = f => `foto/${f}.webp`;
@@ -41,22 +44,21 @@ function setPita(r, p, i) {
 const KUNCI = "keranjang-toko-2"; let keranjang = [];
 const adaWarna = i => cari(i.id)?.warna.find(w => w.n === i.warna);
 try { keranjang = (JSON.parse(localStorage.getItem(KUNCI)) || []).filter(adaWarna); } catch {}
-const total = () => keranjang.reduce((a, i) => a + cari(i.id).harga * i.n, 0);
 function simpan() {
   try { localStorage.setItem(KUNCI, JSON.stringify(keranjang)); } catch {}
   const e = $("#jml"), n = String(keranjang.reduce((a, i) => a + i.n, 0) || "");
   if (n && n !== e.textContent) { e.classList.remove("pop"); void e.offsetWidth; e.classList.add("pop"); }
   e.textContent = n;
 }
-function tambah(p, i, ukuran = p.ukuran[0], n = 1) {
+function tambah(p, i, ukuran = p.ukuran[0] || "", n = 1) {
   const warna = p.warna[i].n, ada = keranjang.find(x => x.id === p.id && x.warna === warna && x.ukuran === ukuran);
   ada ? ada.n += n : keranjang.push({ id: p.id, warna, ukuran, n });
   simpan();
 }
 function isiLaci() {
   $("#laci").innerHTML = `<div class="dlg"><div class="dlg-atas"><h2>Keranjang</h2><button class="tutup" data-tutup aria-label="Tutup">${ikon("x")}</button></div>
-  <div class="daftar">${keranjang.length ? keranjang.map((i, k) => { const p = cari(i.id); return `<div class="item"><div class="thumb"><img src="${kecil(adaWarna(i).f[0])}" alt=""></div><div><a href="#/produk/${p.id}/${encodeURIComponent(i.warna)}" data-tutup>${p.nama}</a><div class="kecil">${i.warna}, ${i.ukuran}</div><div class="item-bawah"><div class="qty"><button data-ubah="${k},-1" aria-label="Kurangi">−</button><output>${i.n}</output><button data-ubah="${k},1" aria-label="Tambah">+</button></div><b>${rp(p.harga * i.n)}</b></div></div></div>`; }).join("") : `<p>Keranjang masih kosong.</p><a class="garis" href="#/" data-tutup>Lihat koleksi</a>`}</div>
-  ${keranjang.length ? `<div class="total"><div><span>Total</span><span>${rp(total())}</span></div><p class="kecil">Belum termasuk ongkos kirim.</p><button class="btn" data-pesan>Pesan lewat WhatsApp</button></div>` : ""}</div>`;
+  <div class="daftar">${keranjang.length ? keranjang.map((i, k) => { const p = cari(i.id); return `<div class="item"><div class="thumb"><img src="${kecil(adaWarna(i).f[0])}" alt=""></div><div><a href="#/produk/${p.id}/${encodeURIComponent(i.warna)}" data-tutup>${p.nama}</a><div class="kecil">${[i.warna, i.ukuran].filter(Boolean).join(", ")}</div><div class="item-bawah"><div class="qty"><button data-ubah="${k},-1" aria-label="Kurangi">−</button><output>${i.n}</output><button data-ubah="${k},1" aria-label="Tambah">+</button></div><b>${hg(p, i.n)}</b></div></div></div>`; }).join("") : `<p>Keranjang masih kosong.</p><a class="garis" href="#/" data-tutup>Lihat koleksi</a>`}</div>
+  ${keranjang.length ? `<div class="total"><div><span>Total</span><span>${jumlahkan(keranjang)}</span></div><p class="kecil">Belum termasuk ongkos kirim.</p><button class="btn" data-pesan>Pesan lewat WhatsApp</button></div>` : ""}</div>`;
 }
 const bukaLaci = () => { isiLaci(); if (!$("#laci").open) $("#laci").showModal(); };
 
@@ -72,18 +74,17 @@ function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("m
 function kirimWA(teks) {
   dialog("Pesan WhatsApp", `<p>Pesan ini akan terisi otomatis di chat:</p><div class="pesan">${aman(teks)}</div>${TOKO.whatsapp
     ? `<a class="btn" style="padding:16px" target="_blank" rel="noopener" href="https://wa.me/${TOKO.whatsapp}?text=${encodeURIComponent(teks)}">Buka WhatsApp</a>`
-    : `<p class="kecil">Prototype: nomor WhatsApp toko belum diisi. Isi di file data.js untuk mengaktifkan tombol kirim.</p>`}`);
+    : ""}`);
 }
 const INFO = {
   layanan: () => kirimWA(`Halo ${TOKO.nama}, saya mau tanya soal produknya.`),
   cara: () => dialog("Cara Pesan", `<ol style="padding-left:20px;margin:0"><li>Pilih model dan warnanya.</li><li>Masukkan ke keranjang.</li><li>Kirim daftar pesanan lewat WhatsApp.</li><li>Toko mengonfirmasi stok, ongkos kirim, dan pembayaran.</li></ol>`),
-  toko: () => dialog("Lokasi Toko", `<p>${TOKO.alamat}</p><p>${TOKO.jam}</p><p class="kecil">Isi contoh, ganti dengan data toko Anda.</p>`),
+  toko: () => dialog("Lokasi Toko", `<p>${TOKO.alamat}</p><p>${TOKO.jam}</p>`),
   tentang: () => dialog("Tentang Kami", `<p>${TOKO.tentang}</p>`),
-  privasi: () => dialog("Kebijakan Privasi", `<p>Isi keranjang hanya disimpan di browser pengunjung. Prototype ini tidak mengirim data ke server.</p>`),
-  syarat: () => dialog("Syarat & Ketentuan", `<p>Tulis aturan pemesanan, penukaran, dan pengembalian barang di sini.</p>`),
+  privasi: () => dialog("Kebijakan Privasi", `<p>Website ini tidak meminta data pribadi. Isi keranjang hanya disimpan di browser Anda. Halaman ini memuat huruf dari Google Fonts dan dilayani oleh GitHub Pages, yang bisa mencatat alamat IP pengunjung.</p>`),
   cari: () => { dialog("Cari Produk", `<div class="cari"><input id="q" type="search" placeholder="Coba: dress pink, gingham" aria-label="Cari produk"></div><div class="hasil" id="hasil" style="margin-top:12px"></div>`); hasil(""); $("#q").focus(); },
   menu: () => dialog("Menu", `<nav class="menu-hp"><a href="#/" data-tutup>Semua Koleksi</a>${Object.entries(KATEGORI).map(([k, v]) => `<a href="#/kategori/${k}" data-tutup>${v}</a>`).join("")}<a href="#/warna" data-tutup>Dinding Warna</a><a href="#/padu" data-tutup>Padu Padan</a><button data-info="cara">Cara Pesan</button><button data-info="toko">Lokasi Toko</button></nav>`),
-  saring: () => dialog("Saring & Urutkan", `<form>${["motif", "warna", "label"].map(k => `<fieldset><legend>${JUDUL[k]}</legend><div class="dua-kol">${pilihan(k)}</div></fieldset>`).join("")}<fieldset><legend>Urutkan</legend>${urutan()}</fieldset></form><button class="btn" style="width:100%" data-tutup>Lihat hasil</button>`)
+  saring: () => dialog("Saring & Urutkan", `<form>${SARING.map(k => `<fieldset><legend>${JUDUL[k]}</legend><div class="dua-kol">${pilihan(k)}</div></fieldset>`).join("")}<fieldset><legend>Urutkan</legend>${urutan()}</fieldset></form><button class="btn" style="width:100%" data-tutup>Lihat hasil</button>`)
 };
 function hasil(q) {
   const kata = q.toLowerCase().split(/\s+/).filter(Boolean), r = [];
@@ -92,7 +93,7 @@ function hasil(q) {
     const cocok = teks => p.warna.findIndex(w => sisa.every(k => teks(w).toLowerCase().includes(k))), pas = cocok(w => w.n), i = pas >= 0 ? pas : cocok(w => w.n + " " + rumpun(w.n));
     if (i >= 0) r.push([p, i]);
   });
-  $("#hasil").innerHTML = r.slice(0, 7).map(([p, i]) => `<a href="${link(p, i)}" data-tutup><span class="thumb"><img src="${kecil(p.warna[i].f[0])}" alt=""></span><span>${p.nama}, ${p.warna[i].n}<br><b>${rp(p.harga)}</b></span></a>`).join("") || "<p>Produk tidak ditemukan. Coba kata lain, misalnya stripe atau navy.</p>";
+  $("#hasil").innerHTML = r.slice(0, 7).map(([p, i]) => `<a href="${link(p, i)}" data-tutup><span class="thumb"><img src="${kecil(p.warna[i].f[0])}" alt=""></span><span>${p.nama}, ${p.warna[i].n}<br><b>${hg(p)}</b></span></a>`).join("") || "<p>Produk tidak ditemukan. Coba kata lain, misalnya stripe atau navy.</p>";
 }
 
 /* ---------- banner: lipatan foto ---------- */
@@ -103,7 +104,7 @@ function pilihHero(i) {
   hero.i = i; const w = p.warna[i]; h.style.cssText = gaya(w.h);
   $$(".lipat-foto button", h).forEach((b, k) => { b.classList.toggle("on", k === i); b.setAttribute("aria-pressed", k === i); });
   const im = $$(".lipat-foto img", h)[i]; if (!im.dataset.f) tajam(im, w.f[0]);
-  $("#hero-info").innerHTML = `<span>${p.nama} <b>${w.n}</b></span><span>${rp(p.harga)}</span>`; $("#hero-cta").href = link(p, i);
+  $("#hero-info").innerHTML = `<span>${p.nama} <b>${w.n}</b></span><span>${hg(p)}</span>`; $("#hero-cta").href = link(p, i);
 }
 function modelHero(id, sapu) {
   clearInterval(hero.jam); hero.p = cari(id); const p = hero.p, a = Math.floor(p.warna.length / 2);
@@ -120,7 +121,8 @@ const heroHTML = () => `<section class="hero"><div class="wrap"><div class="hero
 
 /* ---------- katalog ---------- */
 const JUDUL = { motif: "Motif", warna: "Warna", label: "Label" };
-const URUT = { awal: "Pilihan Toko", murah: "Harga Terendah", mahal: "Harga Tertinggi", nama: "Nama A-Z" };
+const URUT = { awal: "Pilihan Toko", ...(adaHarga ? { murah: "Harga Terendah", mahal: "Harga Tertinggi" } : {}), nama: "Nama A-Z" };
+const SARING = ["motif", "warna", ...(adaLabel ? ["label"] : [])];
 const f = { motif: new Set(), warna: new Set(), label: new Set(), urut: "awal", tampil: 8, kat: null };
 const OPSI = { motif: [...new Set(PRODUK.map(p => p.motif))], warna: Object.keys(RUMPUN), label: ["BARU", "PILIHAN"] };
 const pilihan = k => OPSI[k].map(v => `<label class="pilihan"><input type="checkbox" data-f="${k}" value="${v}" ${f[k].has(v) ? "checked" : ""}>${k === "warna" ? `<span class="titik" style="background:${RUMPUN[v]}"></span>` : ""}${v}</label>`).join("");
@@ -129,7 +131,7 @@ function kartu(p, awal) {
   const i = awal ?? Math.max(0, f.warna.size ? p.warna.findIndex(w => f.warna.has(rumpun(w.n))) : 0), w = p.warna[i];
   return `<article class="kartu" data-id="${p.id}" data-i="${i}"><div class="label">${p.label.map(l => `<span class="${l}">${l}</span>`).join("")}</div>
   <a class="foto" href="${link(p, i)}" data-geser="kartu" style="--w:${w.h}"><img src="${kecil(w.f[0])}" alt="${p.nama} warna ${w.n}" loading="lazy" draggable="false"></a>${pita(p, i, "kartu")}
-  <div class="info"><div class="nama"><a href="${link(p, i)}"><h3>${p.nama}</h3></a><b>${rp(p.harga)}</b></div><div class="sub"><span class="nw">${w.n}</span><span>${p.warna.length} warna</span></div></div>
+  <div class="info"><div class="nama"><a href="${link(p, i)}"><h3>${p.nama}</h3></a><b>${hg(p)}</b></div><div class="sub"><span class="nw">${w.n}</span><span>${p.warna.length} warna</span></div></div>
   <button class="tambah" data-tambah aria-label="Tambah ${p.nama} ke keranjang">+</button></article>`;
 }
 function setKartu(k, i) {
@@ -159,7 +161,7 @@ function katalog(kat) {
   if (f.kat !== kat) f.tampil = 8;
   f.kat = kat; let atas = heroHTML() + ubin();
   if (kat) { const [t, id, i] = KAT[kat], w = cari(id).warna[i]; atas = `<div class="wrap"><section class="banner" style="${gaya(w.h)}"><div><h1>${KATEGORI[kat]}</h1><p>${t}</p></div><img src="${besar(w.f[0])}" alt=""></section></div>`; }
-  $("#isi").innerHTML = `${atas}<div class="wrap" id="katalog"><div class="saring"><div class="desk"><span>Saring Berdasarkan:</span>${["motif", "warna", "label"].map(k => `<details class="drop" data-drop="${k}"><summary><span>${JUDUL[k]}</span>${panah}</summary><div class="isi-drop">${pilihan(k)}</div></details>`).join("")}<button class="hapus" id="reset" data-reset hidden>Hapus</button></div>
+  $("#isi").innerHTML = `${atas}<div class="wrap" id="katalog"><div class="saring"><div class="desk"><span>Saring Berdasarkan:</span>${SARING.map(k => `<details class="drop" data-drop="${k}"><summary><span>${JUDUL[k]}</span>${panah}</summary><div class="isi-drop">${pilihan(k)}</div></details>`).join("")}<button class="hapus" id="reset" data-reset hidden>Hapus</button></div>
   <button class="saring-hp hp" data-info="saring">${ikon("saring")}Saring & Urutkan</button>
   <div><span class="jml-produk"></span><span class="desk">•</span><span class="desk">Urutkan</span><details class="drop urut desk"><summary><span id="urut-nama"></span>${panah}</summary><div class="isi-drop">${urutan()}</div></details></div></div>
   <section class="grid" id="grid" aria-label="Daftar produk"></section><div class="lagi" id="lagi"></div></div>
@@ -195,7 +197,7 @@ function isiPadu(ubah) {
   });
   $(".padu").style.cssText = gaya(wa.h) + `;--w2:${wb.h}`;
   $$("[data-atas]").forEach(e => e.setAttribute("aria-pressed", e.dataset.atas === pp.a));
-  $("#pp-info").innerHTML = [["atas", a, pp.ai], ["bawah", b, pp.bi]].map(([x, p, i]) => `<div class="pp-baris" data-id="${p.id}"><div><a href="${link(p, i)}">${p.nama}</a><span>${p.warna[i].n}</span><b>${rp(p.harga)}</b></div>${pita(p, i, x)}</div>`).join("") + `<div class="pp-total"><span>Total</span><b>${rp(a.harga + b.harga)}</b></div>`;
+  $("#pp-info").innerHTML = [["atas", a, pp.ai], ["bawah", b, pp.bi]].map(([x, p, i]) => `<div class="pp-baris" data-id="${p.id}"><div><a href="${link(p, i)}">${p.nama}</a><span>${p.warna[i].n}</span><b>${hg(p)}</b></div>${pita(p, i, x)}</div>`).join("") + `<div class="pp-total"><span>Total</span><b>${jumlahkan([{ id: a.id, n: 1 }, { id: b.id, n: 1 }])}</b></div>`;
 }
 function setPadu(x, i) { x === "atas" ? pp.ai = i : pp.bi = i; const fokus = document.activeElement?.dataset?.pita; isiPadu(true); if (fokus) $(`#pp-info [data-pita=${fokus}]`)?.focus(); }
 function padu() { $("#isi").innerHTML = paduHTML("h1"); isiPadu(); return "Padu Padan"; }
@@ -214,12 +216,12 @@ function setDetail(i) {
 }
 function produk(id, warna) {
   const p = cari(id); if (!p) { location.hash = "#/"; return ""; }
-  pd = { p, i: Math.max(0, p.warna.findIndex(w => w.n === warna)), n: 1, ukuran: p.ukuran.length === 1 ? p.ukuran[0] : null }; siapkan(p);
+  pd = { p, i: Math.max(0, p.warna.findIndex(w => w.n === warna)), n: 1, ukuran: p.ukuran.length > 1 ? null : p.ukuran[0] || "" }; siapkan(p);
   $("#isi").innerHTML = `<div class="wrap"><nav class="remah" aria-label="Lokasi halaman"><a href="#/">Beranda</a> / <a href="#/kategori/${p.kategori}">${KATEGORI[p.kategori]}</a> / ${p.nama}</nav>
   <div class="detail"><div><div class="foto utama" id="utama" data-geser="utama"><img draggable="false"><span class="petunjuk"></span></div><div id="pita-pd">${pita(p, pd.i, "utama")}</div><div class="kecil-pd" id="kecil-pd"></div></div>
-  <div class="beli"><div><h1>${p.nama}</h1><p class="teks">${p.desc}</p></div><div class="harga">${rp(p.harga)}</div>
+  <div class="beli"><div><h1>${p.nama}</h1><p class="teks">${p.desc}</p></div><div class="harga">${hg(p)}</div>
   <div><div class="judul"><div>Warna: <span id="nama-warna"></span></div><span>${p.warna.length} pilihan</span></div><div class="warna-besar">${p.warna.map((w, i) => `<button class="sw" data-pilih="${i}" style="--w:${w.h};${w.kain ? `background-image:url(foto/${w.kain}.webp)` : ""}" aria-label="${w.n}" title="${w.n}"></button>`).join("")}</div></div>
-  <div><div class="judul"><div>Ukuran: <span id="nama-ukuran">${pd.ukuran || "pilih ukuran"}</span></div></div><div class="ukuran">${p.ukuran.map(u => `<button data-ukuran="${u}" aria-pressed="${u === pd.ukuran}">${u}</button>`).join("")}</div></div>
+  ${p.ukuran.length ? `<div><div class="judul"><div>Ukuran: <span id="nama-ukuran">${pd.ukuran || "pilih ukuran"}</span></div></div><div class="ukuran">${p.ukuran.map(u => `<button data-ukuran="${u}" aria-pressed="${u === pd.ukuran}">${u}</button>`).join("")}</div></div>` : ""}
   <div class="baris-beli"><div class="qty"><button data-n="-1" aria-label="Kurangi jumlah">−</button><output id="n">1</output><button data-n="1" aria-label="Tambah jumlah">+</button></div><button class="btn" data-beli="keranjang">+ Keranjang</button><button class="btn kuning" data-beli="langsung">Beli Sekarang</button></div>
   ${p.kategori === "dress" ? "" : `<a class="kotak" href="#/padu"><span>Padu Padan<small>Coba atasan dengan Kaluna Pants.</small></span>${ikon("kanan")}</a>`}</div></div>
   <section class="serupa"><h2 id="senada-judul"></h2><div class="grid" id="senada"></div></section></div>`;
@@ -233,9 +235,9 @@ function kerangka() {
   <div class="bawah"><nav class="menu" aria-label="Menu utama"><details class="drop"><summary>Koleksi ${panah}</summary><div class="isi-drop"><a href="#/">Semua Koleksi</a>${PRODUK.slice(0, 12).map(p => `<a href="#/produk/${p.id}">${p.nama}</a>`).join("")}</div></details>${kat}<a href="#/warna">Dinding Warna</a></nav>
   <div class="aksi"><a class="pil" href="#/padu">Coba Padu Padan</a><div class="tombol-ikon"><button data-info="cari" aria-label="Cari produk">${ikon("cari")}</button><button data-laci aria-label="Keranjang">${ikon("troli")}<span class="jumlah" id="jml"></span></button><button class="hp" data-info="menu" aria-label="Buka menu">${ikon("menu")}</button></div></div></div></div></div>`;
   $("#footer").innerHTML = `<div class="wrap kaki"><div>${logo}<p>${TOKO.tentang}</p></div><div class="kolom"><div><section><h2>Koleksi</h2>${kat}</section></div>
-  <div><section><h2>Jelajahi</h2><a href="#/warna">Dinding Warna</a><a href="#/padu">Padu Padan</a><button data-info="cara">Cara Pesan</button></section><section><h2>Toko</h2><button data-info="tentang">Tentang Kami</button><button data-info="toko">Lokasi Toko</button><button data-info="privasi">Kebijakan Privasi</button><button data-info="syarat">Syarat & Ketentuan</button></section></div>
-  <div><div class="panel"><h2>Bingung padanannya?</h2><p>Pasangkan atasan dan celana sebelum membeli.</p><a class="pil putih" href="#/padu">Coba Padu Padan</a></div><div class="panel"><h2>Layanan Pelanggan</h2><p class="kecil" style="margin:0">${TOKO.email}<br>${TOKO.whatsapp ? "+" + TOKO.whatsapp : "Nomor WhatsApp toko Anda"}</p></div></div></div></div>
-  <div class="wrap"><div class="hak">Prototype ${TOKO.nama}. Harga, ukuran, dan label adalah contoh.</div></div>`;
+  <div><section><h2>Jelajahi</h2><a href="#/warna">Dinding Warna</a><a href="#/padu">Padu Padan</a><button data-info="cara">Cara Pesan</button></section><section><h2>Toko</h2><button data-info="tentang">Tentang Kami</button><button data-info="toko">Lokasi Toko</button><button data-info="privasi">Kebijakan Privasi</button></section></div>
+  <div><div class="panel"><h2>Bingung padanannya?</h2><p>Pasangkan atasan dan celana sebelum membeli.</p><a class="pil putih" href="#/padu">Coba Padu Padan</a></div>${TOKO.email || adaWA ? `<div class="panel"><h2>Layanan Pelanggan</h2><p class="kecil" style="margin:0">${[TOKO.email, adaWA ? "+" + TOKO.whatsapp : ""].filter(Boolean).join("<br>")}</p></div>` : ""}</div></div></div>
+  <div class="wrap"><div class="hak">${TOKO.nama}. Warna di layar bisa sedikit berbeda dari aslinya.</div></div>`;
   $(".wa").innerHTML = ikon("wa"); simpan();
 }
 function rute() {
@@ -299,7 +301,7 @@ document.addEventListener("click", e => {
   if (b = q("[data-ukuran]")) { pd.ukuran = b.dataset.ukuran; $("#nama-ukuran").textContent = pd.ukuran; return $$("[data-ukuran]").forEach(s => s.setAttribute("aria-pressed", s === b)); }
   if (b = q("[data-n]")) { pd.n = Math.max(1, pd.n + +b.dataset.n); return $("#n").textContent = pd.n; }
   if (b = q("[data-beli]")) {
-    if (!pd.ukuran) { toast("Pilih ukuran dulu"); return $("[data-ukuran]").focus(); }
+    if (pd.ukuran === null) { toast("Pilih ukuran dulu"); return $("[data-ukuran]").focus(); }
     tambah(pd.p, pd.i, pd.ukuran, pd.n);
     return b.dataset.beli === "langsung" ? bukaLaci() : toast(`${pd.p.nama} ${pd.p.warna[pd.i].n} masuk keranjang`);
   }
@@ -308,7 +310,7 @@ document.addEventListener("click", e => {
   if (q("[data-acak]")) { const r = n => Math.floor(Math.random() * n); pp.a = ATAS[r(ATAS.length)]; pp.ai = r(cari(pp.a).warna.length); pp.bi = r(cari("kaluna").warna.length); return isiPadu(true); }
   if (q("[data-padu-beli]")) { tambah(cari(pp.a), pp.ai); tambah(cari("kaluna"), pp.bi); return bukaLaci(); }
   if (b = q("[data-ubah]")) { const [k, n] = b.dataset.ubah.split(",").map(Number); keranjang[k].n += n; if (keranjang[k].n < 1) keranjang.splice(k, 1); simpan(); return isiLaci(); }
-  if (q("[data-pesan]")) return kirimWA(`Halo ${TOKO.nama}, saya mau pesan:\n${keranjang.map(i => `- ${cari(i.id).nama}, ${i.warna}, ${i.ukuran}, ${i.n} pcs: ${rp(cari(i.id).harga * i.n)}`).join("\n")}\nTotal: ${rp(total())} (belum ongkir)`);
+  if (q("[data-pesan]")) return kirimWA(`Halo ${TOKO.nama}, saya mau pesan:\n${keranjang.map(i => `- ${[cari(i.id).nama, i.warna, i.ukuran, i.n + " pcs"].filter(Boolean).join(", ")}${cari(i.id).harga ? ": " + hg(cari(i.id), i.n) : ""}`).join("\n")}${keranjang.every(i => cari(i.id).harga) ? `\nTotal: ${jumlahkan(keranjang)} (belum ongkir)` : "\nBoleh minta info harga dan ongkirnya?"}`);
 });
 document.addEventListener("change", e => {
   const t = e.target, k = t.dataset.f; if (!k) return;
@@ -329,4 +331,5 @@ document.addEventListener("input", e => {
 document.addEventListener("keydown", e => { if (e.key === "Escape") $$("details.drop[open]").forEach(d => { d.open = false; $("summary", d).focus(); }); });
 /* foto yang gagal dimuat dicoba lagi, maksimal tiga kali */
 document.addEventListener("error", e => { const t = e.target; if (t.tagName !== "IMG" || +t.dataset.ulang >= 3) return; t.dataset.ulang = (+t.dataset.ulang || 0) + 1; const u = t.src; setTimeout(() => { if (t.src === u) t.src = u; }, 500 * t.dataset.ulang); }, true);
+document.body.classList.toggle("tanpa-wa", !adaWA); document.body.classList.toggle("tanpa-toko", !TOKO.alamat);
 kerangka(); rute(); addEventListener("hashchange", rute);

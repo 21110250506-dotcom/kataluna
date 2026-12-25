@@ -1,20 +1,23 @@
 /* ============================================================
-   UBAH DI SINI: nama toko, kontak, produk, dan harga.
-   Harga, ukuran, label, dan nama warna masih CONTOH.
+   UBAH DI SINI: kontak toko, harga, dan ukuran.
+   - whatsapp kosong : website tampil sebagai katalog, tombol pesan sembunyi
+   - harga: 0        : tertulis "Tanya harga"
+   - ukuran: []      : bagian ukuran tidak ditampilkan
+   - label: [] atau ["PILIHAN"] untuk memberi tanda pada foto
    ============================================================ */
 const TOKO = {
   nama: "Kataluna",
   whatsapp: "",                 // contoh: "6281234567890" (tanpa + atau spasi)
-  email: "email@tokoanda.com",
-  alamat: "Alamat toko Anda",
-  jam: "Jam buka toko Anda",
-  tentang: "Kemeja, blus, dress, dan celana dalam banyak warna. Tulis cerita singkat toko Anda di sini."
+  email: "",
+  alamat: "",
+  jam: "",
+  tentang: "Kemeja, blus, dress, dan celana dalam banyak warna."
 };
 const KATEGORI = { blus: "Blus", kemeja: "Kemeja", dress: "Dress & Outer", celana: "Celana" };
 
 /* warna: n = nama, h = kode warna, f = nama berkas foto di folder "foto", kain = foto dekat kain */
 const PRODUK = [
-  { id: "gaia-polos", nama: "Gaia Polos", kategori: "blus", motif: "Polos", harga: 179000, ukuran: ["All Size"], label: ["PILIHAN"],
+  { id: "gaia-polos", nama: "Gaia Polos", kategori: "blus", motif: "Polos", harga: 0, ukuran: [], label: [],
     desc: "Atasan crop berkerah tegak dengan bukaan depan tersembunyi dan lengan longgar.",
     detail: [],
     warna: [
@@ -32,7 +35,7 @@ const PRODUK = [
       {"n": "Putih", "h": "#f1efec", "f": ["gaia-polos-09"]},
       {"n": "Hitam", "h": "#252937", "f": ["gaia-polos-17"]}
     ] },
-  { id: "sierra-polos", nama: "Sierra Dress", kategori: "dress", motif: "Polos", harga: 329000, ukuran: ["All Size"], label: ["PILIHAN"],
+  { id: "sierra-polos", nama: "Sierra Dress", kategori: "dress", motif: "Polos", harga: 0, ukuran: [], label: [],
     desc: "Dress panjang dengan rok berkerut lebar dan manset berkancing.",
     detail: [],
     warna: [
@@ -50,7 +53,7 @@ const PRODUK = [
       {"n": "Putih", "h": "#d0cfd0", "f": ["sierra-polos-09", "sierra-polos-10"]},
       {"n": "Hitam", "h": "#2a2c38", "f": ["sierra-polos-18"]}
     ] },
-  { id: "kyren-gingham", nama: "Kyren Gingham", kategori: "blus", motif: "Kotak", harga: 189000, ukuran: ["All Size"], label: ["BARU"],
+  { id: "kyren-gingham", nama: "Kyren Gingham", kategori: "blus", motif: "Kotak", harga: 0, ukuran: [], label: [],
     desc: "Blus peplum bermotif kotak dengan lengan balon tiga perempat.",
     detail: [],
     warna: [
@@ -69,7 +72,7 @@ const PRODUK = [
       {"n": "Krem", "h": "#d3c4ba", "f": ["kyren-gingham-09"], "kain": "kyren-gingham-09-kain"},
       {"n": "Hitam", "h": "#958790", "f": ["kyren-gingham-10", "kyren-gingham-14"], "kain": "kyren-gingham-10-kain"}
     ] },
-  { id: "rumi", nama: "Rumi", kategori: "blus", motif: "Polos", harga: 185000, ukuran: ["All Size"], label: ["BARU"],
+  { id: "rumi", nama: "Rumi", kategori: "blus", motif: "Polos", harga: 0, ukuran: [], label: [],
     desc: "Atasan longgar berkerah tegak dengan kancing setengah dada dan manset lipat.",
     detail: [],
     warna: [
@@ -82,7 +85,7 @@ const PRODUK = [
       {"n": "Putih", "h": "#e0ddde", "f": ["rumi-01"]},
       {"n": "Hitam", "h": "#1e1d23", "f": ["rumi-03"]}
     ] },
-  { id: "cheongsam", nama: "Cheongsam 818", kategori: "dress", motif: "Polos", harga: 349000, ukuran: ["All Size"], label: ["BARU"],
+  { id: "cheongsam", nama: "Cheongsam 818", kategori: "dress", motif: "Polos", harga: 0, ukuran: [], label: [],
     desc: "Outer panjang bergaya cheongsam dengan kancing simpul dari leher ke bawah.",
     detail: [],
     warna: [
@@ -96,7 +99,7 @@ const PRODUK = [
       {"n": "Putih", "h": "#d4d4d5", "f": ["cheongsam-02"]},
       {"n": "Hitam", "h": "#201f23", "f": ["cheongsam-05"]}
     ] },
-  { id: "gaia-polkadot", nama: "Gaia Polkadot", kategori: "blus", motif: "Polkadot", harga: 189000, ukuran: ["All Size"], label: [],
+  { id: "gaia-polkadot", nama: "Gaia Polkadot", kategori: "blus", motif: "Polkadot", harga: 0, ukuran: [], label: [],
     desc: "Siluet Gaia yang crop dan longgar, dengan motif polkadot.",
     detail: [],
     warna: [
@@ -107,7 +110,7 @@ const PRODUK = [
       {"n": "Putih Kecil", "h": "#d9d5d9", "f": ["gaia-polkadot-00"]},
       {"n": "Putih Besar", "h": "#efefef", "f": ["gaia-polkadot-01"]}
     ] },
-  { id: "kaluna", nama: "Kaluna Pants", kategori: "celana", motif: "Stripe", harga: 199000, ukuran: ["All Size"], label: ["PILIHAN"],
+  { id: "kaluna", nama: "Kaluna Pants", kategori: "celana", motif: "Stripe", harga: 0, ukuran: [], label: [],
     desc: "Celana kulot bergaris dengan pinggang karet, tali serut, dan saku samping.",
     detail: ["kaluna-12", "kaluna-11"],
     warna: [
@@ -123,7 +126,7 @@ const PRODUK = [
       {"n": "Cokelat", "h": "#877371", "f": ["kaluna-01"], "kain": "kaluna-01-kain"},
       {"n": "Hitam", "h": "#75746b", "f": ["kaluna-06"], "kain": "kaluna-06-kain"}
     ] },
-  { id: "kyren-polos", nama: "Kyren Polos", kategori: "blus", motif: "Polos", harga: 179000, ukuran: ["All Size"], label: [],
+  { id: "kyren-polos", nama: "Kyren Polos", kategori: "blus", motif: "Polos", harga: 0, ukuran: [], label: [],
     desc: "Blus peplum tanpa kerah dengan lengan balon dan kancing penuh di depan.",
     detail: [],
     warna: [
@@ -146,7 +149,7 @@ const PRODUK = [
       {"n": "Putih", "h": "#d5dedf", "f": ["kyren-polos-12"]},
       {"n": "Hitam", "h": "#2d292a", "f": ["kyren-polos-13"]}
     ] },
-  { id: "batwing", nama: "Batwing Shirt", kategori: "kemeja", motif: "Stripe", harga: 209000, ukuran: ["All Size"], label: ["BARU"],
+  { id: "batwing", nama: "Batwing Shirt", kategori: "kemeja", motif: "Stripe", harga: 0, ukuran: [], label: [],
     desc: "Kemeja bergaris berlengan lebar dengan kerah, manset, dan tepi bawah putih.",
     detail: [],
     warna: [
@@ -159,7 +162,7 @@ const PRODUK = [
       {"n": "Navy", "h": "#66709f", "f": ["batwing-03"]},
       {"n": "Hitam", "h": "#77787f", "f": ["batwing-04"]}
     ] },
-  { id: "alaya-polos", nama: "Alaya Polos", kategori: "kemeja", motif: "Polos", harga: 179000, ukuran: ["All Size"], label: [],
+  { id: "alaya-polos", nama: "Alaya Polos", kategori: "kemeja", motif: "Polos", harga: 0, ukuran: [], label: [],
     desc: "Kemeja crop berkerah dengan lengan balon dan manset panjang.",
     detail: [],
     warna: [
@@ -181,7 +184,7 @@ const PRODUK = [
       {"n": "Putih", "h": "#e4ddd9", "f": ["alaya-polos-13"]},
       {"n": "Hitam", "h": "#282634", "f": ["alaya-polos-14"]}
     ] },
-  { id: "gaia-tartan", nama: "Gaia Tartan", kategori: "blus", motif: "Kotak", harga: 189000, ukuran: ["All Size"], label: [],
+  { id: "gaia-tartan", nama: "Gaia Tartan", kategori: "blus", motif: "Kotak", harga: 0, ukuran: [], label: [],
     desc: "Siluet Gaia yang crop dan longgar, dengan motif tartan.",
     detail: [],
     warna: [
@@ -194,7 +197,7 @@ const PRODUK = [
       {"n": "Abu", "h": "#dfd8da", "f": ["gaia-tartan-05"]},
       {"n": "Hitam", "h": "#97959a", "f": ["gaia-tartan-02"]}
     ] },
-  { id: "rose-polos", nama: "Rose Polos", kategori: "kemeja", motif: "Polos", harga: 189000, ukuran: ["All Size"], label: [],
+  { id: "rose-polos", nama: "Rose Polos", kategori: "kemeja", motif: "Polos", harga: 0, ukuran: [], label: [],
     desc: "Kemeja peplum berkerah dengan lengan balon dan potongan pinggang.",
     detail: [],
     warna: [
@@ -211,7 +214,7 @@ const PRODUK = [
       {"n": "Krem", "h": "#d7cec7", "f": ["rose-polos-05"]},
       {"n": "Putih", "h": "#ebe9e9", "f": ["rose-polos-04", "rose-polos-00"]}
     ] },
-  { id: "sierra-stripe", nama: "Sierra Stripe", kategori: "dress", motif: "Stripe", harga: 339000, ukuran: ["All Size"], label: [],
+  { id: "sierra-stripe", nama: "Sierra Stripe", kategori: "dress", motif: "Stripe", harga: 0, ukuran: [], label: [],
     desc: "Dress Sierra bermotif garis halus, dengan rok berkerut lebar.",
     detail: [],
     warna: [
@@ -224,7 +227,7 @@ const PRODUK = [
       {"n": "Mocha", "h": "#b29ea0", "f": ["sierra-stripe-05"], "kain": "sierra-stripe-05-kain"},
       {"n": "Hitam", "h": "#8f888f", "f": ["sierra-stripe-11"], "kain": "sierra-stripe-11-kain"}
     ] },
-  { id: "jean", nama: "Jean Shirt", kategori: "kemeja", motif: "Polos", harga: 195000, ukuran: ["All Size"], label: [],
+  { id: "jean", nama: "Jean Shirt", kategori: "kemeja", motif: "Polos", harga: 0, ukuran: [], label: [],
     desc: "Kemeja panjang berkerah tegak dengan tepi bawah melengkung.",
     detail: [],
     warna: [
@@ -237,7 +240,7 @@ const PRODUK = [
       {"n": "Putih", "h": "#e1ddde", "f": ["jean-00"]},
       {"n": "Hitam", "h": "#222127", "f": ["jean-12"]}
     ] },
-  { id: "kyren-bigstripe", nama: "Kyren Big Stripe", kategori: "blus", motif: "Stripe", harga: 189000, ukuran: ["All Size"], label: [],
+  { id: "kyren-bigstripe", nama: "Kyren Big Stripe", kategori: "blus", motif: "Stripe", harga: 0, ukuran: [], label: [],
     desc: "Blus peplum Kyren dengan garis tegas berjarak lebar.",
     detail: [],
     warna: [
@@ -249,7 +252,7 @@ const PRODUK = [
       {"n": "Cokelat", "h": "#7a676e", "f": ["kyren-bigstripe-05"]},
       {"n": "Abu", "h": "#717a7c", "f": ["kyren-bigstripe-06"]}
     ] },
-  { id: "kyren-stripe", nama: "Kyren Stripe", kategori: "blus", motif: "Stripe", harga: 185000, ukuran: ["All Size"], label: [],
+  { id: "kyren-stripe", nama: "Kyren Stripe", kategori: "blus", motif: "Stripe", harga: 0, ukuran: [], label: [],
     desc: "Blus peplum Kyren dengan garis halus dan rapat.",
     detail: [],
     warna: [
@@ -262,7 +265,7 @@ const PRODUK = [
       {"n": "Mocha", "h": "#c6bebe", "f": ["kyren-stripe-01"]},
       {"n": "Hitam", "h": "#b8b9ba", "f": ["kyren-stripe-03"]}
     ] },
-  { id: "gaia-stripe", nama: "Gaia Stripe", kategori: "blus", motif: "Stripe", harga: 185000, ukuran: ["All Size"], label: [],
+  { id: "gaia-stripe", nama: "Gaia Stripe", kategori: "blus", motif: "Stripe", harga: 0, ukuran: [], label: [],
     desc: "Siluet Gaia yang crop dan longgar, dengan garis halus.",
     detail: [],
     warna: [
@@ -275,7 +278,7 @@ const PRODUK = [
       {"n": "Mocha", "h": "#bea59f", "f": ["gaia-stripe-13"]},
       {"n": "Hitam", "h": "#a49c9e", "f": ["gaia-stripe-03"]}
     ] },
-  { id: "rose-stripe", nama: "Rose Stripe", kategori: "kemeja", motif: "Stripe", harga: 195000, ukuran: ["All Size"], label: [],
+  { id: "rose-stripe", nama: "Rose Stripe", kategori: "kemeja", motif: "Stripe", harga: 0, ukuran: [], label: [],
     desc: "Kemeja peplum Rose dengan garis halus.",
     detail: [],
     warna: [
@@ -286,7 +289,7 @@ const PRODUK = [
       {"n": "Mocha", "h": "#a49591", "f": ["rose-stripe-15"]},
       {"n": "Hitam", "h": "#878485", "f": ["rose-stripe-18"]}
     ] },
-  { id: "alaya-jeans", nama: "Alaya Jeans", kategori: "kemeja", motif: "Jeans", harga: 199000, ukuran: ["All Size"], label: [],
+  { id: "alaya-jeans", nama: "Alaya Jeans", kategori: "kemeja", motif: "Jeans", harga: 0, ukuran: [], label: [],
     desc: "Kemeja crop Alaya bernuansa denim.",
     detail: [],
     warna: [
@@ -297,7 +300,7 @@ const PRODUK = [
       {"n": "Hitam", "h": "#454446", "f": ["alaya-jeans-01"]},
       {"n": "Putih", "h": "#f0ecea", "f": ["alaya-jeans-02"]}
     ] },
-  { id: "kyren-jeans", nama: "Kyren Jeans", kategori: "blus", motif: "Jeans", harga: 199000, ukuran: ["All Size"], label: [],
+  { id: "kyren-jeans", nama: "Kyren Jeans", kategori: "blus", motif: "Jeans", harga: 0, ukuran: [], label: [],
     desc: "Blus peplum Kyren bernuansa denim.",
     detail: [],
     warna: [

@@ -254,3 +254,5 @@ dialog::backdrop{background:#0007}
   .kaki{padding-block:48px}.panel{width:100%}.kolom>div:last-child{width:100%}.wa{right:16px;bottom:16px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* bagian yang menunggu data toko di data.js */
+.tanpa-wa :is(.wa,.tambah,.baris-beli,[data-laci],[data-info=layanan],[data-info=cara],[data-padu-beli]),.tanpa-wa.tanpa-wa .wa,.tanpa-toko [data-info=toko]{display:none!important}
