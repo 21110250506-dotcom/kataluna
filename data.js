@@ -7,7 +7,7 @@
    ============================================================ */
 const TOKO = {
   nama: "Kataluna",
-  whatsapp: "6281288212542",                 // contoh: "6281234567890" (tanpa + atau spasi)
+  whatsapp: "6282210360757",                 // contoh: "6281234567890" (tanpa + atau spasi)
   tiktok: "katalunaclothing",   // nama akun TikTok tanpa @
   email: "",
   alamat: "",
